@@ -13,10 +13,10 @@ html = f"""<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>The Collectif — Creative development studio</title>
-  <meta name="description" content="The Collectif is a creative development studio in Stockholm and Los Angeles.">
+  <title>The Collectif — Creative development</title>
+  <meta name="description" content="The Collectif works in creative development, in Stockholm and Los Angeles.">
   <meta property="og:title" content="The Collectif">
-  <meta property="og:description" content="Creative development studio. Stockholm, Los Angeles.">
+  <meta property="og:description" content="Creative development. Stockholm, Los Angeles.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://thecollectif.com/">
   <meta name="theme-color" content="#0b0b0a">
@@ -35,7 +35,7 @@ html = f"""<!DOCTYPE html>
       </span>
     </h1>
 
-    <p class="tagline">Creative development studio</p>
+    <p class="tagline">Creative development</p>
 
     <p class="cities">
       <span>Stockholm</span>
