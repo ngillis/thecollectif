@@ -8,6 +8,11 @@ wordmark = (root / "assets/wordmark.svg").read_text()
 strip = lambda v: v.replace(' role="img" aria-label="The Collectif"', ' aria-hidden="true" focusable="false"')
 lockup, symbol, wordmark = strip(lockup), strip(symbol), strip(wordmark)
 
+import hashlib
+# Version tags on CSS and JS, so browsers fetch a file again whenever it changes.
+def v(path):
+    return hashlib.sha256((root / path).read_bytes()).hexdigest()[:8]
+
 html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,7 +27,7 @@ html = f"""<!DOCTYPE html>
   <meta name="theme-color" content="#0b0b0a">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/Plain-Regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/site.css?v={v('css/site.css')}">
 </head>
 <body>
   <main class="stage">
@@ -49,9 +54,9 @@ html = f"""<!DOCTYPE html>
 
   <div class="grain" aria-hidden="true"></div>
 
-  <script src="js/contact.js"></script>
-  <script src="js/vault.js"></script>
-  <script src="js/login.js"></script>
+  <script src="js/contact.js?v={v('js/contact.js')}"></script>
+  <script src="js/vault.js?v={v('js/vault.js')}"></script>
+  <script src="js/login.js?v={v('js/login.js')}"></script>
 </body>
 </html>
 """
@@ -70,8 +75,8 @@ portal = f"""<!DOCTYPE html>
   <meta name="theme-color" content="#0b0b0a">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../fonts/Plain-Regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="../css/site.css">
-  <link rel="stylesheet" href="../css/portal.css">
+  <link rel="stylesheet" href="../css/site.css?v={v('css/site.css')}">
+  <link rel="stylesheet" href="../css/portal.css?v={v('css/portal.css')}">
 </head>
 <body class="portal">
   <header class="p-head">
@@ -98,9 +103,9 @@ portal = f"""<!DOCTYPE html>
   <div class="grain" aria-hidden="true"></div>
   <div id="ov-root"></div>
 
-  <script src="../js/contact.js"></script>
-  <script src="../js/vault.js"></script>
-  <script src="../js/portal.js"></script>
+  <script src="../js/contact.js?v={v('js/contact.js')}"></script>
+  <script src="../js/vault.js?v={v('js/vault.js')}"></script>
+  <script src="../js/portal.js?v={v('js/portal.js')}"></script>
 </body>
 </html>
 """
