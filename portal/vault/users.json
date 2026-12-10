@@ -1,0 +1,11 @@
+{
+ "iterations": 600000,
+ "users": {
+  "5ac571eb4fa588e740d6b27569ad1782": {
+   "iv": "1p/JRntsdEAsrHJs",
+   "key": "PXtPeyd2IsYbwjJbBgFrDv9JGuZzwmuYS1wb6QqsSRE5By44zRxVOZbh2ucyHx3B",
+   "salt": "4MwYH0AaOs6yQzeoSQHziw=="
+  }
+ },
+ "version": 1
+}

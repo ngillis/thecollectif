@@ -45,12 +45,65 @@ html = f"""<!DOCTYPE html>
   </main>
 
   <a class="contact-link" href="#contact" data-contact>Contact</a>
+  <a class="login-link" href="portal/" data-login>Client login</a>
 
   <div class="grain" aria-hidden="true"></div>
 
   <script src="js/contact.js"></script>
+  <script src="js/vault.js"></script>
+  <script src="js/login.js"></script>
 </body>
 </html>
 """
 (root / "index.html").write_text(html)
 print("index.html written", len(html))
+
+# The client pages: an empty shell. Everything on them is decrypted in the
+# browser after login (see js/vault.js and tools/vault.py).
+portal = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>The Collectif — Client area</title>
+  <meta name="theme-color" content="#0b0b0a">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../fonts/Plain-Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="../css/site.css">
+  <link rel="stylesheet" href="../css/portal.css">
+</head>
+<body class="portal">
+  <header class="p-head">
+    <div class="p-head-in">
+      <a class="p-mark" href="../" aria-label="The Collectif">{symbol}</a>
+      <nav class="p-nav" aria-label="Sections" hidden>
+        <a href="#services">Services</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#terms">Terms</a>
+        <a href="#work">Work</a>
+      </nav>
+      <div class="p-user" hidden>
+        <span class="p-who"></span>
+        <a class="p-link" href="#contact" data-contact>Contact</a>
+        <button type="button" class="p-logout">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="portal" class="p-main" aria-live="polite">
+    <p class="p-loading">Opening…</p>
+  </main>
+
+  <div class="grain" aria-hidden="true"></div>
+  <div id="ov-root"></div>
+
+  <script src="../js/contact.js"></script>
+  <script src="../js/vault.js"></script>
+  <script src="../js/portal.js"></script>
+</body>
+</html>
+"""
+(root / "portal").mkdir(exist_ok=True)
+(root / "portal" / "index.html").write_text(portal)
+print("portal/index.html written", len(portal))

@@ -78,7 +78,6 @@ body {
 .lockup {
   display: block;
   width: min(74vw, 1180px, 150vh);
-  animation: rise 2.4s cubic-bezier(.2, .6, .2, 1) both;
 }
 
 .stacked { display: none; }
@@ -90,7 +89,7 @@ body {
   letter-spacing: 0.42em;
   /* letter-spacing adds trailing space after the last letter; balance it */
   margin-right: -0.42em;
-  animation: fade 2s ease 0.9s both;
+  animation: fade 2s ease 0.5s both;
 }
 
 .cities {
@@ -103,7 +102,7 @@ body {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.32em;
-  animation: fade 2s ease 1.3s both;
+  animation: fade 2s ease 0.9s both;
 }
 
 .cities span:not(.rule) { margin-right: -0.32em; }
@@ -116,9 +115,10 @@ body {
   opacity: 0.6;
 }
 
-/* /// Contact link, bottom left /// */
+/* /// Contact (bottom left) and client login (bottom right) /// */
 
-.contact-link {
+.contact-link,
+.login-link {
   position: fixed;
   left: var(--edge);
   bottom: 50px;
@@ -129,11 +129,15 @@ body {
   letter-spacing: 0.32em;
   font-size: 11px;
   transition: color .25s;
-  animation: fade 2s ease 1.7s both;
+  animation: fade 2s ease 1.3s both;
 }
 
+.login-link { left: auto; right: var(--edge); }
+
 .contact-link:hover,
-.contact-link:focus-visible { color: var(--ash); }
+.contact-link:focus-visible,
+.login-link:hover,
+.login-link:focus-visible { color: var(--ash); }
 
 /* /// Film grain /// */
 
@@ -148,11 +152,6 @@ body {
 }
 
 /* /// Motion /// */
-
-@keyframes rise {
-  from { opacity: 0; filter: blur(6px); }
-  to   { opacity: 1; filter: blur(0); }
-}
 
 @keyframes fade {
   from { opacity: 0; }
@@ -169,7 +168,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lockup, .tagline, .cities, .contact-link { animation: none; }
+  .tagline, .cities, .contact-link, .login-link { animation: none; }
   .grain { animation: none; }
 }
 
@@ -184,7 +183,6 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    animation: rise 2.4s cubic-bezier(.2, .6, .2, 1) both;
   }
 
   .stacked-symbol { width: min(46vw, 240px); }
@@ -194,7 +192,7 @@ body {
   .cities { font-size: 10px; gap: 12px; letter-spacing: 0.26em; }
   .cities span:not(.rule) { margin-right: -0.26em; }
   .cities .rule { width: 18px; }
-  .contact-link { bottom: 28px; }
+  .contact-link, .login-link { bottom: 28px; }
 }
 
 /* /// Contact box /// */
@@ -326,3 +324,17 @@ body.contact-locked { overflow: hidden; }
 @media (max-width: 480px) {
   .contact-box { padding: 36px 26px 30px; }
 }
+
+/* /// Client login box (shares the contact box styles) /// */
+
+.login-note {
+  margin: 22px 0 0;
+  color: var(--ash);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  line-height: 1.9;
+}
+
+.login-note a { color: var(--bone); text-decoration: none; border-bottom: 1px solid #3a3936; }
+.login-note a:hover { border-bottom-color: var(--bone); }
