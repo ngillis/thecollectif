@@ -415,3 +415,120 @@ body.noscroll { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
 }
+
+/* ═══════ Service layout (home with three choices, one page per service) ═══════ */
+
+@keyframes p-fade { from { opacity: 0; } to { opacity: 1; } }
+.fade { animation: p-fade 1.4s ease both; }
+
+.p-nav a.on { color: var(--ash); }
+
+/* Home: the three services */
+.p-home {
+  min-height: calc(100svh - 77px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  padding: 40px 0 80px;
+  text-align: center;
+}
+
+.p-choices { display: flex; flex-direction: column; align-items: center; gap: clamp(22px, 4.2vh, 42px); }
+
+.p-choice {
+  position: relative;
+  color: var(--bone);
+  font-size: clamp(24px, 4.4vw, 52px);
+  font-weight: bold;
+  line-height: 1.05;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  margin-right: -0.18em;
+  transition: color .35s;
+}
+
+.p-choice::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 0;
+  height: 1px;
+  background: var(--bronze);
+  transform: translateX(-50%);
+  transition: width .45s ease;
+}
+
+.p-choice:hover, .p-choice:focus-visible { color: #fff; }
+.p-choice:hover::after, .p-choice:focus-visible::after { width: 56px; }
+
+/* Service page: title, bio, quote, then the jump to the first section */
+.p-svc-top { padding-top: clamp(56px, 10vh, 110px); }
+
+.p-back {
+  display: inline-block;
+  color: var(--ash);
+  font-size: 10.5px;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.28em;
+  transition: color .25s;
+}
+.p-back:hover { color: var(--bone); }
+
+.p-svc-title {
+  margin: 34px 0 0;
+  font-size: clamp(32px, 5.6vw, 68px);
+  font-weight: bold;
+  line-height: 1.02;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  animation-delay: .15s;
+}
+
+.p-svc-bio { max-width: 36em; margin-top: 34px; animation-delay: .35s; }
+.p-svc-bio p { margin: 0 0 14px; color: #d9d6cf; font-size: 17px; line-height: 1.7; letter-spacing: 0.01em; }
+
+.p-svc-top .p-quote { max-width: 32em; margin-top: 36px; padding-left: 22px; border-left: 1px solid var(--bronze); animation-delay: .55s; }
+
+/* "PRICE SHEET ↓" */
+.p-jump-row { margin-top: clamp(56px, 9vh, 96px); }
+.p-svc-top .p-jump-row { animation: p-fade 1.4s ease .75s both; }
+
+.p-jump {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--bone);
+  font-size: 11px;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.32em;
+  transition: color .25s;
+}
+.p-jump .arr { color: var(--bronze); transition: transform .35s ease; }
+.p-jump:hover { color: var(--ash); }
+.p-jump:hover .arr { transform: translateY(5px); }
+
+/* The sections below */
+.p-part { padding-top: clamp(80px, 12vh, 130px); scroll-margin-top: 40px; }
+.p-part .p-table:first-of-type { margin-top: 30px; }
+.p-part > .p-jump-row { margin-top: clamp(64px, 10vh, 110px); }
+
+.p-valid { margin-top: 26px; }
+
+.p-how { margin-top: 30px; }
+.p-how .p-lede { margin: 14px 0 26px; }
+.p-steps h4 { margin: 8px 0 8px; font-size: 13.5px; font-weight: bold; letter-spacing: 0.04em; }
+
+.p-part .p-work-row:first-of-type { margin-top: 30px; }
+
+body.on-home .p-foot { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fade, .p-svc-top .p-jump-row { animation: none; }
+}

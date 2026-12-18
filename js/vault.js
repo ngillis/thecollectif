@@ -96,8 +96,8 @@
     isUnlocked: function () { var s = store(); return !!(s && s.getItem(KEY_STORE)); },
     who: function () { var s = store(); return (s && s.getItem(WHO_STORE)) || ''; },
     lock: function () { var s = store(); if (s) { s.removeItem(KEY_STORE); s.removeItem(WHO_STORE); } keyPromise = null; },
-    content: function () {
-      return fetchDecrypted('content.bin').then(function (plain) {
+    content: function (name) {
+      return fetchDecrypted(name || 'content.bin').then(function (plain) {
         return JSON.parse(new TextDecoder().decode(plain));
       });
     },

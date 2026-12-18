@@ -65,29 +65,25 @@ print("index.html written", len(html))
 
 # The client pages: an empty shell. Everything on them is decrypted in the
 # browser after login (see js/vault.js and tools/vault.py).
-portal = f"""<!DOCTYPE html>
+def portal_shell(up, css, js, nav, title):
+    return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>The Collectif — Client area</title>
+  <title>{title}</title>
   <meta name="theme-color" content="#0b0b0a">
-  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="../fonts/Plain-Regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="../css/site.css?v={v('css/site.css')}">
-  <link rel="stylesheet" href="../css/portal.css?v={v('css/portal.css')}">
+  <link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{up}fonts/Plain-Regular.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{up}css/site.css?v={v('css/site.css')}">
+  <link rel="stylesheet" href="{up}{css}?v={v(css)}">
 </head>
 <body class="portal">
   <header class="p-head">
     <div class="p-head-in">
-      <a class="p-mark" href="../" aria-label="The Collectif">{symbol}</a>
-      <nav class="p-nav" aria-label="Sections" hidden>
-        <a href="#services">Services</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#terms">Terms</a>
-        <a href="#work">Work</a>
-      </nav>
+      <a class="p-mark" href="{'#' if up == '../' else up + 'portal/'}" aria-label="The Collectif, client area">{symbol}</a>
+      <nav class="p-nav" aria-label="Sections" hidden>{nav}</nav>
       <div class="p-user" hidden>
         <span class="p-who"></span>
         <a class="p-link" href="#contact" data-contact>Contact</a>
@@ -103,12 +99,26 @@ portal = f"""<!DOCTYPE html>
   <div class="grain" aria-hidden="true"></div>
   <div id="ov-root"></div>
 
-  <script src="../js/contact.js?v={v('js/contact.js')}"></script>
-  <script src="../js/vault.js?v={v('js/vault.js')}"></script>
-  <script src="../js/portal.js?v={v('js/portal.js')}"></script>
+  <script src="{up}js/contact.js?v={v('js/contact.js')}"></script>
+  <script src="{up}js/vault.js?v={v('js/vault.js')}"></script>
+  <script src="{up}{js}?v={v(js)}"></script>
 </body>
 </html>
 """
+
 (root / "portal").mkdir(exist_ok=True)
+portal = portal_shell("../", "css/portal.css", "js/portal.js", "", "The Collectif — Client area")
 (root / "portal" / "index.html").write_text(portal)
 print("portal/index.html written", len(portal))
+
+# Draft 1 of the client area (one long page), kept as a backup.
+draft_nav = """
+        <a href="#services">Services</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#terms">Terms</a>
+        <a href="#work">Work</a>
+      """
+(root / "portal" / "draft-1").mkdir(exist_ok=True)
+(root / "portal" / "draft-1" / "index.html").write_text(
+    portal_shell("../../", "css/portal-draft-1.css", "js/portal-draft-1.js", draft_nav, "The Collectif — Client area (draft 1)"))
+print("portal/draft-1/index.html written")

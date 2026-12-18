@@ -1,4 +1,7 @@
 // Client area: decrypts the page content after login and lays it out.
+// Home shows the three services; each service has its own page:
+// a short bio, then Samples, Price sheet and Terms, each reached by
+// scrolling or by the arrow link above it.
 (function () {
   'use strict';
 
@@ -47,11 +50,10 @@
     while ((t = walker.nextNode())) { if (/\S/.test(t.nodeValue)) { last = t; } }
     if (!last) { return node; }
     var v = last.nodeValue.replace(/\s+$/, ''), i = v.lastIndexOf(' ');
-    if (i > 0) { last.nodeValue = v.slice(0, i) + ' ' + v.slice(i + 1); }
+    if (i > 0) { last.nodeValue = v.slice(0, i) + '\u00A0' + v.slice(i + 1); }
     else if (i === -1) {
-      // The last word sits alone in its text node; join it to the word before.
       var prev = last.previousSibling || (last.parentNode !== node && last.parentNode.previousSibling);
-      if (prev && prev.nodeType === 3) { prev.nodeValue = prev.nodeValue.replace(/ (\S*)$/, ' $1'); }
+      if (prev && prev.nodeType === 3) { prev.nodeValue = prev.nodeValue.replace(/ (\S*)$/, '\u00A0$1'); }
     }
     return node;
   }
@@ -60,14 +62,13 @@
   function playIcon() {
     return h('span', { class: 'play-i', 'aria-hidden': 'true', html: '<svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 1l9 5-9 5z" fill="currentColor"/></svg>' });
   }
+  var ARROW = '<svg class="arr" viewBox="0 0 12 18" width="9" height="13" aria-hidden="true"><path d="M6 1v15M1.5 11.5 6 16l4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
 
   var MEDIA = {};
   function img(name, alt) {
     var el = h('img', { alt: alt || '', decoding: 'async', draggable: 'false' });
     var m = MEDIA[name];
-    if (m) {
-      TCVault.mediaUrl(m[0], m[1]).then(function (u) { el.src = u; el.classList.add('ready'); });
-    }
+    if (m) { TCVault.mediaUrl(m[0], m[1]).then(function (u) { el.src = u; el.classList.add('ready'); }); }
     return el;
   }
 
@@ -75,35 +76,57 @@
   document.addEventListener('contextmenu', function (e) { if (e.target.closest('img, video, .media, .pg, .plate')) { e.preventDefault(); } });
   document.addEventListener('dragstart', function (e) { if (e.target.closest('img, video')) { e.preventDefault(); } });
 
-  /* ───────── sections ───────── */
-  function eyebrow(text) { return h('div', { class: 'eyebrow' }, text); }
-
-  function hero(c) {
-    return h('section', { class: 'p-hero reveal', id: 'services' },
-      eyebrow(c.hero.eyebrow),
-      h('h1', { class: 'p-title' }, 'The Collectif'),
-      h('div', { class: 'p-sub' }, c.hero.subtitle),
-      h('div', { class: 'p-rule' }),
-      h('div', { class: 'p-hero-body' },
-        p('p-intro', c.hero.intro),
-        h('dl', { class: 'p-facts' }, c.hero.facts.map(function (f) {
-          return [h('dt', null, f[0]), h('dd', null, f[1])];
-        }))),
-      h('div', { class: 'p-pillars' }, c.pillars.map(function (pl) {
-        return h('div', { class: 'p-pillar' }, h('h3', null, pl[0]), p('', pl[1]));
+  /* ───────── home: the three services ───────── */
+  function home(c) {
+    return h('section', { class: 'p-home' },
+      h('div', { class: 'eyebrow fade' }, c.home.eyebrow),
+      h('nav', { class: 'p-choices', 'aria-label': 'Services' }, c.services.map(function (s, i) {
+        return h('a', { class: 'p-choice fade', href: '#' + s.id, style: 'animation-delay:' + (0.25 + i * 0.18) + 's' }, s.title);
       })));
   }
 
-  function howWeWork(c) {
-    return h('section', { class: 'p-sec reveal' },
-      h('h2', { class: 'p-h2' }, 'How we work'),
-      p('p-lede', c.howWeWork.intro),
-      h('ol', { class: 'p-steps' }, c.howWeWork.steps.map(function (s, i) {
-        return h('li', null, h('span', { class: 'p-step-n' }, String(i + 1).padStart(2, '0')),
-          h('h3', null, s[0]), p('', s[1]));
-      })));
+  /* ───────── a service page ───────── */
+  // Jump link to the next part of the page: "PRICE SHEET ↓".
+  function jump(label, targetId) {
+    var a = h('a', { class: 'p-jump', href: '#' + targetId, html: '<span>' + esc(label) + '</span>' + ARROW });
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var t = document.getElementById(targetId);
+      if (t) { t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    });
+    return h('div', { class: 'p-jump-row' }, a);
   }
 
+  function service(c, s) {
+    var parts = [];
+    if (s.samples) { parts.push(['Samples', s.id + '-samples', function () { return samples(c, s); }]); }
+    parts.push(['Price sheet', s.id + '-prices', function () { return prices(c, s); }]);
+    parts.push(['Terms', s.id + '-terms', function () { return terms(c, s); }]);
+
+    var intro = h('section', { class: 'p-svc-top' },
+      h('a', { class: 'p-back fade', href: '#' }, '← All services'),
+      h('h1', { class: 'p-svc-title fade' }, s.title),
+      h('div', { class: 'p-svc-bio fade' }, s.bio.map(function (b) { return p('', b); })),
+      s.quote ? quote(c.quote) : null,
+      jump(parts[0][0], parts[0][1]));
+
+    var sections = parts.map(function (part, i) {
+      var next = parts[i + 1];
+      return h('section', { class: 'p-part', id: part[1] },
+        h('h2', { class: 'p-h2 reveal' }, part[0]),
+        part[2](),
+        next ? jump(next[0], next[1]) : null);
+    });
+    return [intro].concat(sections);
+  }
+
+  function quote(q) {
+    return h('figure', { class: 'p-quote fade' },
+      keepLast(h('blockquote', null, q.text)),
+      h('figcaption', null, h('span', { class: 'q-by' }, q.by), h('span', { class: 'q-role', html: md(q.role) })));
+  }
+
+  /* ───────── price sheet ───────── */
   function cell(v, cls) {
     var td = h('td', { class: cls || null });
     if (Array.isArray(v)) {
@@ -116,13 +139,12 @@
     return td;
   }
 
-  function table(t) {
-    var n = t.cols.length;
-    var feeCol = !t.plain;
+  function table(t, plain) {
+    var n = t.cols.length, feeCol = !plain;
     return h('div', { class: 'p-table reveal' },
-      h('h3', { class: 'eyebrow' }, t.title),
+      t.title ? h('h3', { class: 'eyebrow' }, t.title) : null,
       h('div', { class: 'p-table-scroll' },
-        h('table', { class: 'n' + n + (t.plain ? ' plain' : '') },
+        h('table', { class: 'n' + n + (plain ? ' plain' : '') },
           h('thead', null, h('tr', null, t.cols.map(function (col, i) {
             return h('th', { scope: 'col', class: feeCol && i === n - 1 ? 'fee' : null }, col);
           }))),
@@ -135,51 +157,56 @@
       t.note ? p('p-note', t.note) : null);
   }
 
-  function pricing(c) {
-    return h('section', { class: 'p-sec', id: 'pricing' },
-      h('h2', { class: 'p-h2 reveal' }, 'Pricing'),
-      c.tables.map(table));
+  function prices(c, s) {
+    return h('div', null,
+      s.prices.map(function (k) { return table(c.tables[k]); }),
+      p('p-note reveal p-valid', 'Prices in USD, valid through ' + c.validThrough + '.'));
   }
 
-  function terms(c) {
-    var r = c.revisions;
-    return h('section', { class: 'p-sec', id: 'terms' },
-      h('h2', { class: 'p-h2 reveal' }, 'Revisions & changes'),
-      p('p-lede reveal', r.intro),
-      table(r.table),
-      h('div', { class: 'p-lists reveal' }, r.lists.map(function (l) {
+  /* ───────── terms ───────── */
+  function pick(source, keys) {
+    return { cols: source.cols, rows: keys.map(function (k) { return source.rows[k]; }).filter(Boolean) };
+  }
+
+  function terms(c, s) {
+    var turn = pick(c.turnaround, s.turnaround);
+    turn.title = 'Typical turnaround';
+    turn.note = c.turnaround.note;
+    var rev = pick(c.revisionsTable, s.revisions);
+    rev.title = 'Revisions & changes';
+    rev.note = c.revisionsIntro;
+    return h('div', null,
+      h('div', { class: 'p-how reveal' },
+        h('h3', { class: 'eyebrow' }, 'How we work'),
+        p('p-lede', c.howWeWork.intro),
+        h('ol', { class: 'p-steps' }, c.howWeWork.steps.map(function (st, i) {
+          return h('li', null, h('span', { class: 'p-step-n' }, String(i + 1).padStart(2, '0')),
+            h('h4', null, st[0]), p('', st[1]));
+        }))),
+      table(turn, true),
+      table(rev),
+      h('div', { class: 'p-lists reveal' }, c.lists.map(function (l) {
+        var items = l[1].filter(function (it) { return typeof it === 'string' || it.only === s.id; })
+          .map(function (it) { return typeof it === 'string' ? it : it.text; });
         return h('div', { class: 'p-list' }, h('h3', { class: 'eyebrow' }, l[0]),
-          h('ul', null, l[1].map(function (item) { return keepLast(h('li', { html: md(item) })); })));
+          h('ul', null, items.map(function (item) { return keepLast(h('li', { html: md(item) })); })));
       })),
-      p('p-callout reveal', r.noGuarantees),
-      h('div', { class: 'p-market reveal' }, h('h3', { class: 'eyebrow' }, r.market.title), p('', r.market.text)));
+      p('p-callout reveal', c.noGuarantees),
+      h('div', { class: 'p-market reveal' }, h('h3', { class: 'eyebrow' }, c.market.title), p('', c.market.text)));
   }
 
-  /* ───────── work ───────── */
-  function work(c) {
+  /* ───────── samples ───────── */
+  function samples(c, s) {
     var w = c.work;
-    var rows = [
-      { label: 'Decks', items: w.decks.map(deckCard).concat([slideCard(w.slide)]), cls: 'grid' },
-      { label: 'Teasers', items: w.teasers.map(videoCard), cls: 'grid vid' },
-      { label: 'Pitch videos', items: w.pitch.map(videoCard), cls: 'grid vid' }
-    ];
-    return h('section', { class: 'p-sec', id: 'work' },
-      h('h2', { class: 'p-h2 reveal' }, 'Work'),
-      p('p-lede reveal', w.intro),
-      h('div', { class: 'p-bio reveal' },
-        h('div', { class: 'p-bio-head' },
-          h('h3', null, w.name),
-          h('div', { class: 'p-bio-role' }, w.role),
-          h('a', { class: 'p-site', href: w.site, target: '_blank', rel: 'noopener noreferrer' }, w.site.replace(/^https?:\/\//, ''))),
-        h('div', { class: 'p-bio-text' }, w.bio.map(function (b) { return p('', b); })),
-        h('figure', { class: 'p-quote' },
-          keepLast(h('blockquote', null, w.quote.text)),
-          h('figcaption', null, h('span', { class: 'q-by' }, w.quote.by), h('span', { class: 'q-role', html: md(w.quote.role) })))),
-      rows.map(function (r) {
-        return h('div', { class: 'p-work-row reveal' },
-          h('div', { class: 'p-row-h' }, h('h3', { class: 'eyebrow' }, r.label), h('span', null, String(r.items.length).padStart(2, '0'))),
-          h('div', { class: r.cls }, r.items));
-      }));
+    return s.samples.map(function (row) {
+      var key = row[1], items;
+      if (key === 'decks') { items = w.decks.map(deckCard); }
+      else if (key === 'slide') { items = [slideCard(w.slide)]; }
+      else { items = w[key].map(videoCard); }
+      return h('div', { class: 'p-work-row reveal' },
+        h('div', { class: 'p-row-h' }, h('h3', { class: 'eyebrow' }, row[0]), h('span', null, String(items.length).padStart(2, '0'))),
+        h('div', { class: key === 'teasers' || key === 'pitch' ? 'grid vid' : 'grid' }, items));
+    });
   }
 
   function labels(title, line, extra) {
@@ -190,7 +217,7 @@
     var media = h('button', { class: 'media', type: 'button', 'aria-label': 'Open ' + d.title + ' — ' + d.line }, img(d.cover));
     media.addEventListener('click', function () { openDeck(d); });
     return h('article', { class: 'card' }, media,
-      h('div', null, labels(d.title, d.line, d.pages + ' pages'), h('div', { class: 'c-m' }, 'Open deck')));
+      h('div', null, labels(d.title, d.line, d.pages + '\u00A0pages'), h('div', { class: 'c-m' }, 'Open deck')));
   }
 
   function slideCard(s) {
@@ -329,23 +356,39 @@
     }
   }
 
-  /* ───────── go ───────── */
-  TCVault.content().then(function (c) {
-    MEDIA = c.media || {};
-    var foot = h('footer', { class: 'p-foot' },
-      h('span', null, 'Confidential · Prices in USD, valid through ' + c.validThrough),
-      h('span', null, 'The Collectif · ' + c.edition));
-    main.replaceChildren(hero(c), howWeWork(c), pricing(c), terms(c), work(c), foot);
-    document.querySelector('.p-nav').hidden = false;
-    document.querySelector('.p-user').hidden = false;
-    document.querySelector('.p-who').textContent = TCVault.who();
+  /* ───────── routing ───────── */
+  var C = null, reveal = null;
 
-    // Sections fade in as they come into view.
-    var reveal = new IntersectionObserver(function (entries) {
+  function render() {
+    closeOverlay();
+    var id = location.hash.replace(/^#/, '');
+    var s = C.services.filter(function (x) { return x.id === id; })[0];
+    document.body.classList.toggle('on-home', !s);
+    document.querySelectorAll('.p-nav a').forEach(function (a) { a.classList.toggle('on', !!s && a.getAttribute('href') === '#' + s.id); });
+    var foot = h('footer', { class: 'p-foot' },
+      h('span', null, 'Confidential · Prices in USD, valid through ' + C.validThrough),
+      h('span', null, 'The Collectif · ' + C.edition));
+    main.replaceChildren.apply(main, s ? service(C, s).concat([foot]) : [home(C)]);
+    document.title = s ? 'The Collectif — ' + s.title : 'The Collectif — Client area';
+    window.scrollTo(0, 0);
+
+    if (reveal) { reveal.disconnect(); }
+    reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); reveal.unobserve(en.target); } });
     }, { rootMargin: '0px 0px -8% 0px' });
     document.querySelectorAll('.reveal').forEach(function (el) { reveal.observe(el); });
-    if (location.hash) { var t = document.querySelector(location.hash); if (t) { t.scrollIntoView(); } }
+  }
+
+  TCVault.content().then(function (c) {
+    C = c;
+    MEDIA = c.media || {};
+    var nav = document.querySelector('.p-nav');
+    nav.replaceChildren.apply(nav, c.services.map(function (s) { return h('a', { href: '#' + s.id }, s.title); }));
+    nav.hidden = false;
+    document.querySelector('.p-user').hidden = false;
+    document.querySelector('.p-who').textContent = TCVault.who();
+    window.addEventListener('hashchange', render);
+    render();
   }).catch(function () {
     // A stale or broken session: back to the login box.
     TCVault.lock();
